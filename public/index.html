@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian — Daily Current Affairs Brief</title>
+  <meta name="description" content="Live daily current affairs briefing aggregating verified world, India, economy, science, tech, health, and sports news with a 60-second digest, topic clustering, and daily recall quiz." />
+  <meta name="author" content="Kharanshu Sekhar Das" />
+  <meta name="copyright" content="© 2026 Kharanshu Sekhar Das" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23181815'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='700' fill='%23F5F2EB'%3EM%3C/text%3E%3Ccircle cx='49' cy='16' r='6' fill='%23B5331E'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to briefing</a>
+
+  <!-- Top Utility Bar -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span class="live-indicator" id="liveIndicator" aria-live="polite">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveStatusText">Connecting to feeds…</span>
+        </span>
+        <span class="utility-sep" aria-hidden="true">·</span>
+        <span class="edition-date" id="editionDate">Loading edition…</span>
+      </div>
+      <div class="utility-right">
+        <label class="sr-only" for="dateSelect">Edition date</label>
+        <select id="dateSelect" class="util-select" title="Browse daily edition archive"></select>
+
+        <div class="segmented" role="group" aria-label="Time window">
+          <button type="button" class="seg-btn active" data-window="24h">24h</button>
+          <button type="button" class="seg-btn" data-window="48h">48h</button>
+          <button type="button" class="seg-btn" data-window="7d">7d</button>
+        </div>
+
+        <label class="sr-only" for="autoRefreshSelect">Auto-refresh interval</label>
+        <select id="autoRefreshSelect" class="util-select" title="Auto-refresh interval">
+          <option value="0">Auto: Off</option>
+          <option value="900000" selected>Auto: 15m</option>
+          <option value="1800000">Auto: 30m</option>
+          <option value="3600000">Auto: 1h</option>
+        </select>
+
+        <button type="button" id="sourcesBtn" class="util-btn" aria-haspopup="dialog">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+          <span>Sources</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="util-icon-btn" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-brand">
+        <a href="#brief" class="brand-link" id="brandHome">
+          <span class="brand-kicker">Est. Live Dispatch · Independent Aggregator</span>
+          <h1 class="wordmark">Meridian<span class="wordmark-dot">.</span></h1>
+          <p class="tagline">Daily Current Affairs Brief</p>
+        </a>
+      </div>
+
+      <div class="masthead-actions">
+        <div class="search-wrap" role="search">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" placeholder="Search headlines, topics, sources… (/)" aria-label="Search current affairs" autocomplete="off" />
+          <button type="button" id="searchClear" class="search-clear" hidden aria-label="Clear search">&times;</button>
+        </div>
+        <button type="button" id="refreshBtn" class="btn btn-primary" title="Fetch latest headlines (R)">
+          <svg class="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary View Tabs -->
+    <nav class="primary-nav" aria-label="Main sections">
+      <div class="container nav-inner">
+        <div class="view-tabs" role="tablist">
+          <button type="button" role="tab" class="view-tab active" data-view="brief" aria-selected="true">Today’s Brief</button>
+          <button type="button" role="tab" class="view-tab" data-view="saved" aria-selected="false">
+            Saved <span class="tab-count" id="savedCount">0</span>
+          </button>
+          <button type="button" role="tab" class="view-tab" data-view="quiz" aria-selected="false">Daily Recall</button>
+          <button type="button" role="tab" class="view-tab" data-view="notes" aria-selected="false">Notes</button>
+        </div>
+        <div class="nav-meta">
+          <span id="lastUpdatedText">Last updated: —</span>
+          <button type="button" id="printBtn" class="text-btn no-print" title="Print daily brief">Print</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Sticky Category Ribbon (only visible on Today's Brief) -->
+  <div class="category-bar" id="categoryBar">
+    <div class="container">
+      <div class="category-scroll" id="categoryList" role="tablist" aria-label="News categories"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="container main-content">
+    <!-- Snapshot Notice Banner -->
+    <div id="snapshotBanner" class="snapshot-banner" hidden>
+      <span>Viewing archived edition snapshot for <strong id="snapshotDateLabel"></strong>.</span>
+      <button type="button" id="returnTodayBtn" class="btn btn-sm">Return to Live Edition</button>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="error-banner" hidden role="alert">
+      <span id="errorMessage">Unable to refresh feeds right now.</span>
+      <button type="button" id="retryBtn" class="btn btn-sm">Retry</button>
+    </div>
+
+    <!-- VIEW: TODAY'S BRIEF -->
+    <section id="view-brief" class="view-panel active">
+      <div class="brief-grid">
+        <!-- Main Column -->
+        <div class="brief-main">
+          <!-- Daily Progress Bar -->
+          <div class="progress-strip" id="progressStrip">
+            <div class="progress-info">
+              <span class="progress-label">
+                <strong id="readTodayCount">0</strong> of <span id="readGoalCount">10</span> daily brief stories read
+              </span>
+              <span class="streak-pill" id="streakPill">
+                <span aria-hidden="true">●</span> <span id="streakCount">1</span>-day streak
+              </span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <!-- Active Filter Status -->
+          <div class="active-filter-bar" id="activeFilterBar" hidden>
+            <span id="activeFilterLabel"></span>
+            <button type="button" id="clearFiltersBtn" class="text-btn">Clear filter</button>
+          </div>
+
+          <!-- Lead Story Hero -->
+          <div id="leadContainer"></div>
+
+          <!-- Section Heading -->
+          <div class="section-head">
+            <h2 id="feedHeading" class="section-title">Latest Dispatches</h2>
+            <div class="sort-controls">
+              <label class="sr-only" for="sortSelect">Sort articles</label>
+              <select id="sortSelect" class="util-select">
+                <option value="importance">Sort: Top Ranked</option>
+                <option value="newest">Sort: Newest First</option>
+                <option value="coverage">Sort: Most Covered</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Stories Grid -->
+          <div id="storiesGrid" class="stories-grid" aria-live="polite"></div>
+
+          <!-- Load More -->
+          <div class="load-more-wrap" id="loadMoreWrap" hidden>
+            <button type="button" id="loadMoreBtn" class="btn btn-outline">Load more updates</button>
+            <span class="load-more-meta" id="loadMoreMeta"></span>
+          </div>
+        </div>
+
+        <!-- Sticky Right Editorial Rail -->
+        <aside class="brief-rail" aria-label="Executive brief and trends">
+          <!-- 60-Second Digest -->
+          <div class="rail-card digest-card">
+            <div class="rail-card-head">
+              <div>
+                <span class="eyebrow">Executive Summary</span>
+                <h2 class="rail-title">60-Second Digest</h2>
+              </div>
+              <div class="digest-actions no-print">
+                <button type="button" id="copyDigestBtn" class="icon-chip" title="Copy digest as text" aria-label="Copy digest">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" id="exportMdBtn" class="icon-chip" title="Download Markdown briefing" aria-label="Export Markdown">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <ol class="digest-list" id="digestList"></ol>
+          </div>
+
+          <!-- Trending Topics -->
+          <div class="rail-card">
+            <div class="rail-card-head">
+              <div>
+                <span class="eyebrow">Live Radar</span>
+                <h2 class="rail-title">Trending Topics</h2>
+              </div>
+            </div>
+            <div class="topic-cloud" id="trendingTopics"></div>
+          </div>
+
+          <!-- Beat Coverage Distribution -->
+          <div class="rail-card">
+            <div class="rail-card-head">
+              <div>
+                <span class="eyebrow">Edition Pulse</span>
+                <h2 class="rail-title">Coverage by Beat</h2>
+              </div>
+            </div>
+            <div class="pulse-bars" id="pulseBars"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW: SAVED -->
+    <section id="view-saved" class="view-panel" hidden>
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">Reading List</span>
+          <h2 class="panel-title">Saved for Revision</h2>
+          <p class="panel-subtitle">Stories you bookmarked persist locally in your browser across daily refreshes.</p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" id="exportSavedBtn" class="btn btn-outline">Export Saved (.md)</button>
+          <button type="button" id="clearSavedBtn" class="btn btn-ghost">Clear All</button>
+        </div>
+      </div>
+      <div id="savedGrid" class="stories-grid"></div>
+    </section>
+
+    <!-- VIEW: DAILY RECALL QUIZ -->
+    <section id="view-quiz" class="view-panel" hidden>
+      <div class="quiz-shell">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">Active Recall</span>
+            <h2 class="panel-title">Daily Current Affairs Check</h2>
+            <p class="panel-subtitle">Generated fresh from today’s live headlines to help lock key developments into memory.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="quiz-score-pill" id="quizScorePill">Score: 0 / 0</span>
+            <button type="button" id="restartQuizBtn" class="btn btn-outline">Restart</button>
+          </div>
+        </div>
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: DAILY NOTES -->
+    <section id="view-notes" class="view-panel" hidden>
+      <div class="notes-shell">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">Revision Log</span>
+            <h2 class="panel-title">Daily Study &amp; Briefing Notes</h2>
+            <p class="panel-subtitle">Capture key takeaways, policy dates, and exam-ready facts for <strong id="notesDateLabel">today</strong>.</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" id="copyNotesBtn" class="btn btn-outline">Copy Notes</button>
+            <button type="button" id="downloadNotesBtn" class="btn btn-primary">Download (.md)</button>
+          </div>
+        </div>
+        <div class="notes-grid">
+          <div class="notes-card">
+            <div class="notes-card-head">
+              <h3>Daily Summary Scratchpad</h3>
+              <span class="autosave-hint" id="autosaveHint">Saved locally</span>
+            </div>
+            <textarea id="dailyNoteArea" class="notes-textarea" placeholder="Write key takeaways from today's briefing (e.g., RBI policy stance, international summits, major bills, scientific breakthroughs)…"></textarea>
+          </div>
+          <div class="notes-card">
+            <div class="notes-card-head">
+              <h3>Attached Story Notes</h3>
+              <span class="tab-count" id="storyNotesCount">0</span>
+            </div>
+            <div id="storyNotesList" class="story-notes-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div class="footer-brand-block">
+        <div class="footer-copy">
+          &copy; 2026 <strong>Meridian</strong> · All rights reserved. Owned by <strong>Kharanshu Sekhar Das</strong>
+        </div>
+        <div class="footer-contact">
+          Contact: <a href="mailto:kharanshusekhardas01@gmail.com">kharanshusekhardas01@gmail.com</a>
+          <span aria-hidden="true">·</span>
+          <span>News content &amp; links belong to their respective publishers.</span>
+        </div>
+      </div>
+      <div class="shortcuts-hint">
+        <kbd>/</kbd> Search &nbsp;·&nbsp; <kbd>R</kbd> Refresh &nbsp;·&nbsp; <kbd>J</kbd>/<kbd>K</kbd> Navigate &nbsp;·&nbsp; <kbd>Esc</kbd> Close
+      </div>
+    </div>
+  </footer>
+
+  <!-- Article Reader Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="reader-drawer" id="readerDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-head">
+      <span class="drawer-label" id="drawerCategoryLabel">Dispatch</span>
+      <div class="drawer-head-actions">
+        <button type="button" id="drawerBookmarkBtn" class="icon-chip" title="Bookmark story (B)" aria-label="Bookmark story">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button type="button" id="drawerCopyBtn" class="icon-chip" title="Copy summary" aria-label="Copy summary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button type="button" id="drawerCloseBtn" class="icon-chip" aria-label="Close reader (Esc)">&times;</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Manage Sources Modal -->
+  <div class="modal-backdrop" id="sourcesModal" role="dialog" aria-modal="true" aria-labelledby="sourcesModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Feed Registry</span>
+          <h2 id="sourcesModalTitle" class="modal-title">Manage News Sources</h2>
+        </div>
+        <button type="button" id="closeSourcesBtn" class="icon-chip" aria-label="Close sources modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="addSourceForm" class="add-source-form">
+          <input type="text" id="newSourceName" placeholder="Source name (e.g., Reuters Tech)" required maxlength="60" />
+          <input type="url" id="newSourceUrl" placeholder="https://example.com/rss.xml" required />
+          <select id="newSourceCategory" aria-label="Source category"></select>
+          <button type="submit" class="btn btn-primary" id="addSourceSubmit">Add Feed</button>
+        </form>
+        <p class="form-feedback" id="addSourceFeedback" hidden></p>
+        <div class="sources-list" id="sourcesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

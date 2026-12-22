@@ -1,0 +1,13 @@
+{
+  "name": "meridian-daily-current-affairs",
+  "version": "1.0.0",
+  "description": "Zero-dependency live Daily Current Affairs news briefing web app",
+  "author": "Kharanshu Sekhar Das <kharanshusekhardas01@gmail.com>",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

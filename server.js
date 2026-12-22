@@ -18,7 +18,7 @@ const {
 const { parseFeed } = require('./lib/rss-parser');
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = '0.0.0.0';
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 
 const MIME_TYPES = {

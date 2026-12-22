@@ -734,6 +734,7 @@ html[data-theme='dark'] .icon-moon { display: none; }
   line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 4;
+  line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -926,6 +927,24 @@ html[data-theme='dark'] .icon-moon { display: none; }
   gap: 5px;
   margin-top: auto;
   padding-top: 4px;
+}
+
+/* UPSC GS paper badges */
+.upsc-paper-tags {
+  margin-top: 8px;
+  padding-top: 0;
+  margin-bottom: 5px;
+}
+
+.upsc-paper-chip {
+  background: rgba(184, 134, 11, 0.12);
+  color: #B8860B;
+  border: 1px solid rgba(184, 134, 11, 0.35);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 10px;
 }
 .tag-chip {
   font-size: 10px;

@@ -19,7 +19,15 @@
     tech: { label: 'Tech & AI', color: '#5B3E96', plateA: '#432C70', plateB: '#1D1533', sub: 'Technology Desk' },
     science: { label: 'Science & Climate', color: '#0E7490', plateA: '#0E5D73', plateB: '#072C36', sub: 'Research & Earth' },
     health: { label: 'Health', color: '#A63A50', plateA: '#7F283A', plateB: '#3A111A', sub: 'Public Health' },
-    sports: { label: 'Sports', color: '#8C6D1F', plateA: '#6F5415', plateB: '#2E2308', sub: 'Sports Desk' }
+    sports: { label: 'Sports', color: '#8C6D1F', plateA: '#6F5415', plateB: '#2E2308', sub: 'Sports Desk' },
+
+  upsc: {
+    label: 'UPSC Updates',
+    color: '#B8860B',
+    plateA: '#80600A',
+    plateB: '#332604',
+    sub: 'Civil Services Preparation'
+  }
   };
 
   const READ_GOAL = 10;
@@ -31,6 +39,7 @@
     activeView: 'brief',
     activeCategory: 'all',
     windowKey: '24h',
+    languageKey: localStorage.getItem('meridian_language') || 'en',
     selectedDate: '',
     searchQuery: '',
     activeTopic: '',
@@ -297,51 +306,97 @@
     }
   }
 
-  function renderCategories() {
-    const counts = state.brief?.meta?.categoryCounts || {};
-    const html = state.categories
-      .map((cat) => {
-        const meta = BEAT_META[cat.id] || BEAT_META.all;
-        const active = state.activeCategory === cat.id;
-        return `
-          <button type="button" role="tab" class="cat-pill ${active ? 'active' : ''}" data-cat="${escapeHtml(cat.id)}" style="--cat-color:${meta.color}" aria-selected="${active}">
-            <span class="cat-dot" aria-hidden="true"></span>
-            <span>${escapeHtml(cat.label)}</span>
-            <span class="cat-count">${counts[cat.id] ?? 0}</span>
-          </button>
-        `;
-      })
-      .join('');
-    $('#categoryList').innerHTML = html;
-  }
+  
+function renderCategories() {
+  const counts = state.brief?.meta?.categoryCounts || {};
 
-  function getFilteredArticles() {
-    const all = state.brief?.articles || [];
-    const q = state.searchQuery.trim().toLowerCase();
-    const topic = state.activeTopic.trim().toLowerCase();
+  const html = state.categories
+    .map((cat) => {
+      const meta = BEAT_META[cat.id] || BEAT_META.all;
+      const active = state.activeCategory === cat.id;
 
-    let list = all.filter((a) => {
-      if (state.activeCategory !== 'all' && a.category !== state.activeCategory) return false;
-      if (topic) {
-        const hay = `${a.title} ${a.summary} ${(a.tags || []).join(' ')}`.toLowerCase();
-        if (!hay.includes(topic)) return false;
-      }
-      if (q) {
-        const hay = `${a.title} ${a.summary} ${a.sourceName} ${a.categoryLabel} ${(a.tags || []).join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+      return `
+        <button type="button" role="tab" class="cat-pill ${active ? 'active' : ''}" data-cat="${escapeHtml(cat.id)}" style="--cat-color:${meta.color}" aria-selected="${active}">
+          <span class="cat-dot" aria-hidden="true"></span>
+          <span>${escapeHtml(cat.label)}</span>
+          <span class="cat-count">${counts[cat.id] ?? 0}</span>
+        </button>
+      `;
+    })
+    .join('');
 
-    if (state.sortBy === 'newest') {
-      list = [...list].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-    } else if (state.sortBy === 'coverage') {
-      list = [...list].sort((a, b) => (b.clusterSize - a.clusterSize) || (b.importance - a.importance));
-    } else {
-      list = [...list].sort((a, b) => (b.importance - a.importance) || (Date.parse(b.publishedAt) - Date.parse(a.publishedAt)));
+  // Count UPSC-relevant articles for the selected language
+  const upscCount = (state.brief?.articles || []).filter((article) =>
+    article.upsc?.relevant &&
+    (state.languageKey === 'both' ||
+      (article.language || 'en') === state.languageKey)
+  ).length;
+
+  const upscActive = state.activeCategory === 'upsc';
+
+  const upscTab = `
+    <button type="button" role="tab" class="cat-pill ${upscActive ? 'active' : ''}" data-cat="upsc" style="--cat-color:#B8860B" aria-selected="${upscActive}">
+      <span class="cat-dot" aria-hidden="true"></span>
+      <span>UPSC Updates</span>
+      <span class="cat-count">${upscCount}</span>
+    </button>
+  `;
+
+  $('#categoryList').innerHTML = html + upscTab;
+}
+
+  
+function getFilteredArticles() {
+  const all = state.brief?.articles || [];
+  const q = state.searchQuery.trim().toLowerCase();
+  const topic = state.activeTopic.trim().toLowerCase();
+
+  let list = all.filter((a) => {
+    // Filter articles by selected language
+    if (state.languageKey !== 'both' &&
+        (a.language || 'en') !== state.languageKey) return false;
+
+    // Special UPSC filter
+    if (state.activeCategory === 'upsc') {
+      if (!a.upsc?.relevant) return false;
+    } else if (state.activeCategory !== 'all' &&
+               a.category !== state.activeCategory) {
+      return false;
     }
-    return list;
+
+    // Filter by selected topic
+    if (topic) {
+      const hay = `${a.title} ${a.summary} ${(a.tags || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(topic)) return false;
+    }
+
+    // Search filter
+    if (q) {
+      const hay = `${a.title} ${a.summary} ${a.sourceName} ${a.categoryLabel} ${(a.tags || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+
+    return true;
+  });
+
+  // Sorting
+  if (state.sortBy === 'newest') {
+    list = [...list].sort((a, b) =>
+      Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
+    );
+  } else if (state.sortBy === 'coverage') {
+    list = [...list].sort((a, b) =>
+      (b.clusterSize - a.clusterSize) || (b.importance - a.importance)
+    );
+  } else {
+    list = [...list].sort((a, b) =>
+      (b.importance - a.importance) ||
+      (Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    );
   }
+
+  return list;
+}
 
   function buildMediaMarkup(article, isLead = false) {
     const bm = BEAT_META[article.category] || BEAT_META.world;
@@ -445,47 +500,60 @@
     attachImageFallbacks($('#leadContainer'));
   }
 
-  function buildStoryCardHtml(article, idx = -1) {
-    const bm = BEAT_META[article.category] || BEAT_META.world;
-    const isSaved = Boolean(state.savedMap[article.id]);
-    const isRead = Boolean(state.readMap[article.id]);
-    const focused = idx >= 0 && idx === state.focusedIndex;
-    const tagsHtml = (article.tags || [])
-      .slice(0, 3)
-      .map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`)
-      .join('');
+  
+function buildStoryCardHtml(article, idx = -1) {
+  const bm = BEAT_META[article.category] || BEAT_META.world;
+  const isSaved = Boolean(state.savedMap[article.id]);
+  const isRead = Boolean(state.readMap[article.id]);
+  const focused = idx >= 0 && idx === state.focusedIndex;
 
-    return `
-      <article class="story-card ${isRead ? 'is-read' : ''} ${focused ? 'is-focused' : ''}" data-article-id="${escapeHtml(article.id)}" tabindex="0">
-        <div class="card-media">
-          ${buildMediaMarkup(article)}
-          ${isRead ? '<span class="read-badge">READ</span>' : ''}
+  const tagsHtml = (article.tags || [])
+    .slice(0, 3)
+    .map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`)
+    .join('');
+
+  // UPSC GS paper badges
+  const upscHtml = (article.upsc?.papers || [])
+    .map((paper) =>
+      `<span class="tag-chip upsc-paper-chip">${escapeHtml(paper)}</span>`
+    )
+    .join('');
+
+  return `
+    <article class="story-card ${isRead ? 'is-read' : ''} ${focused ? 'is-focused' : ''}" data-article-id="${escapeHtml(article.id)}" tabindex="0">
+      <div class="card-media">
+        ${buildMediaMarkup(article)}
+        ${isRead ? '<span class="read-badge">READ</span>' : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-eyebrow-row">
+          <span class="beat-badge" style="--beat-color:${bm.color}">${escapeHtml(article.categoryLabel)}</span>
+          ${article.clusterSize > 1 ? `<span class="cluster-pill">${article.clusterSize} outlets</span>` : ''}
         </div>
-        <div class="card-body">
-          <div class="card-eyebrow-row">
-            <span class="beat-badge" style="--beat-color:${bm.color}">${escapeHtml(article.categoryLabel)}</span>
-            ${article.clusterSize > 1 ? `<span class="cluster-pill">${article.clusterSize} outlets</span>` : ''}
-          </div>
-          <h3 class="card-title">${escapeHtml(article.title)}</h3>
-          <p class="card-summary">${escapeHtml(article.summary)}</p>
-          ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+
+        <h3 class="card-title">${escapeHtml(article.title)}</h3>
+        <p class="card-summary">${escapeHtml(article.summary)}</p>
+
+        ${upscHtml ? `<div class="card-tags upsc-paper-tags">${upscHtml}</div>` : ''}
+        ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+      </div>
+
+      <div class="card-footer">
+        <span class="source-chip">
+          <span class="source-monogram">${escapeHtml(article.sourceBadge || 'NW')}</span>
+          <span>${escapeHtml(article.sourceName)}</span>
+          <span style="opacity:.45">·</span>
+          <span style="font-weight:400;color:var(--muted)">${escapeHtml(relativeTime(article.publishedAt))}</span>
+        </span>
+        <div class="card-actions">
+          <button type="button" class="icon-chip ${isSaved ? 'active' : ''}" data-bookmark-id="${escapeHtml(article.id)}" aria-label="${isSaved ? 'Remove bookmark' : 'Bookmark story'}" title="${isSaved ? 'Saved' : 'Save for revision'}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
         </div>
-        <div class="card-footer">
-          <span class="source-chip">
-            <span class="source-monogram">${escapeHtml(article.sourceBadge || 'NW')}</span>
-            <span>${escapeHtml(article.sourceName)}</span>
-            <span style="opacity:.45">·</span>
-            <span style="font-weight:400;color:var(--muted)">${escapeHtml(relativeTime(article.publishedAt))}</span>
-          </span>
-          <div class="card-actions">
-            <button type="button" class="icon-chip ${isSaved ? 'active' : ''}" data-bookmark-id="${escapeHtml(article.id)}" aria-label="${isSaved ? 'Remove bookmark' : 'Bookmark story'}" title="${isSaved ? 'Saved' : 'Save for revision'}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            </button>
-          </div>
-        </div>
-      </article>
-    `;
-  }
+      </div>
+    </article>
+  `;
+}
 
   function renderStories() {
     const hasFilter = state.activeCategory !== 'all' || state.searchQuery.trim() || state.activeTopic;
@@ -931,6 +999,18 @@
       state.selectedDate = val === today ? '' : val;
       loadBrief({ refresh: false });
     });
+    // Language selector
+    const languageSelect = $('#languageSelect');
+
+    languageSelect.value = state.languageKey;
+
+    languageSelect.addEventListener('change', (e) => {
+    state.languageKey = e.target.value;
+    localStorage.setItem('meridian_language', state.languageKey);
+    state.visibleCount = PAGE_SIZE;
+    state.focusedIndex = -1;
+    renderBriefView();
+  });
 
     $('#returnTodayBtn').addEventListener('click', () => {
       state.selectedDate = '';

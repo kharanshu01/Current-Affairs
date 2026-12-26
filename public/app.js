@@ -180,24 +180,79 @@
     renderProgress();
   }
 
-  function toggleBookmark(article) {
-    if (!article) return;
-    if (state.savedMap[article.id]) {
-      delete state.savedMap[article.id];
-      showToast('Removed from Saved');
-    } else {
-      state.savedMap[article.id] = {
-        ...article,
-        savedAt: new Date().toISOString()
-      };
-      showToast('Saved for revision');
-    }
-    saveJson(STORAGE_KEYS.saved, state.savedMap);
-    renderSavedBadge();
-    if (state.activeView === 'brief') renderStories();
-    if (state.activeView === 'saved') renderSavedView();
-    if (state.activeArticleId === article.id) syncDrawerBookmark(article.id);
+  
+async function toggleBookmark(article) {
+  if (!article) return;
+
+  const isAlreadySaved = !!state.savedMap[article.id];
+
+  if (isAlreadySaved) {
+    delete state.savedMap[article.id];
+    showToast('Removed from Saved');
+  } else {
+    state.savedMap[article.id] = {
+      ...article,
+      savedAt: new Date().toISOString()
+    };
+    showToast('Saved for revision');
   }
+
+  // Always save locally, including for guest users.
+  saveJson(STORAGE_KEYS.saved, state.savedMap);
+
+  renderSavedBadge();
+
+  if (state.activeView === 'brief') renderStories();
+  if (state.activeView === 'saved') renderSavedView();
+  if (state.activeArticleId === article.id) {
+    syncDrawerBookmark(article.id);
+  }
+
+  // Sync with Supabase only when the user is logged in.
+  if (!meridianAuth) return;
+
+  try {
+    const { data: { session }, error: sessionError } =
+      await meridianAuth.auth.getSession();
+
+    if (sessionError) throw sessionError;
+    if (!session) return;
+
+    const userId = session.user.id;
+    const articleId = String(article.id);
+
+    if (isAlreadySaved) {
+      const { error } = await meridianAuth
+        .from('user_bookmarks')
+        .delete()
+        .eq('user_id', userId)
+        .eq('article_id', articleId);
+
+      if (error) throw error;
+
+    } else {
+      const savedArticle = state.savedMap[article.id];
+
+      const { error } = await meridianAuth
+        .from('user_bookmarks')
+        .upsert({
+          user_id: userId,
+          article_id: articleId,
+          article_data: savedArticle,
+          saved_at: savedArticle.savedAt
+        }, {
+          onConflict: 'user_id,article_id'
+        });
+
+      if (error) throw error;
+    }
+
+  } catch (error) {
+    console.error('Bookmark cloud sync failed:', error);
+    showToast('Saved locally, but cloud sync failed');
+  }
+}
+
 
   function renderSavedBadge() {
     $('#savedCount').textContent = Object.keys(state.savedMap).length;
@@ -1332,6 +1387,340 @@ function buildStoryCardHtml(article, idx = -1) {
       }
     });
   }
+
+  // ==========================================
+  // MERIDIAN SUPABASE AUTHENTICATION
+  // ==========================================
+
+  const authBtn = document.getElementById('authBtn');
+  const authModal = document.getElementById('authModal');
+  const closeAuthBtn = document.getElementById('closeAuthBtn');
+  const authForm = document.getElementById('authForm');
+  const authEmail = document.getElementById('authEmail');
+  const authPassword = document.getElementById('authPassword');
+
+const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+
+togglePasswordBtn.addEventListener('click', () => {
+  const isPassword = authPassword.type === 'password';
+
+  authPassword.type = isPassword ? 'text' : 'password';
+  togglePasswordBtn.textContent = isPassword ? 'Hide' : 'Show';
+  togglePasswordBtn.setAttribute(
+    'aria-label',
+    isPassword ? 'Hide password' : 'Show password'
+  );
+   });
+  const signUpBtn = document.getElementById('signUpBtn');
+
+const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+
+const resetPasswordModal = document.getElementById('resetPasswordModal');
+const resetPasswordForm = document.getElementById('resetPasswordForm');
+const newPassword = document.getElementById('newPassword');
+const confirmNewPassword = document.getElementById('confirmNewPassword');
+const resetPasswordFeedback = document.getElementById('resetPasswordFeedback');
+
+resetPasswordForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const password = newPassword.value;
+  const confirmPassword = confirmNewPassword.value;
+
+  if (password.length < 8) {
+    resetPasswordFeedback.textContent =
+      'Password must contain at least 8 characters.';
+    resetPasswordFeedback.hidden = false;
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    resetPasswordFeedback.textContent =
+      'Passwords do not match. Please try again.';
+    resetPasswordFeedback.hidden = false;
+    return;
+  }
+
+  const submitBtn = resetPasswordForm.querySelector('[type="submit"]');
+  submitBtn.disabled = true;
+
+  try {
+    const { error } = await meridianAuth.auth.updateUser({
+      password: password
+    });
+
+    if (error) throw error;
+
+    resetPasswordFeedback.textContent =
+      'Password updated successfully! You can now sign in.';
+    resetPasswordFeedback.hidden = false;
+    resetPasswordFeedback.className = 'form-feedback ok';
+
+    resetPasswordForm.reset();
+
+    setTimeout(() => {
+      resetPasswordModal.hidden = true;
+      openAuthModal();
+    }, 1800);
+
+  } catch (error) {
+    resetPasswordFeedback.textContent = error.message;
+    resetPasswordFeedback.hidden = false;
+    resetPasswordFeedback.className = 'form-feedback error';
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+forgotPasswordBtn.addEventListener('click', async () => {
+  if (!meridianAuth) {
+    showAuthFeedback('Supabase connection is unavailable.', true);
+    return;
+  }
+
+  const email = authEmail.value.trim();
+
+  if (!email) {
+    showAuthFeedback('Enter your registered email address first.', true);
+    authEmail.focus();
+    return;
+  }
+
+  forgotPasswordBtn.disabled = true;
+
+  try {
+    const { error } = await meridianAuth.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
+    showAuthFeedback(
+      'Password reset link sent. Please check your email.'
+    );
+
+  } catch (error) {
+    showAuthFeedback(error.message, true);
+  } finally {
+    forgotPasswordBtn.disabled = false;
+  }
+});
+  const authFeedback = document.getElementById('authFeedback');
+
+  let meridianAuth = null;
+
+async function loadCloudBookmarks() {
+  if (!meridianAuth) return;
+
+  try {
+    const { data: { session }, error: sessionError } =
+      await meridianAuth.auth.getSession();
+
+    if (sessionError) throw sessionError;
+    if (!session) return;
+
+    const { data, error } = await meridianAuth
+      .from('user_bookmarks')
+      .select('article_id, article_data, saved_at')
+      .eq('user_id', session.user.id);
+
+    if (error) throw error;
+
+    for (const item of data) {
+      const article = item.article_data;
+
+      if (!article) continue;
+
+      const localArticle = state.savedMap[item.article_id];
+
+      if (
+        !localArticle ||
+        new Date(item.saved_at) > new Date(localArticle.savedAt)
+      ) {
+        state.savedMap[item.article_id] = {
+          ...article,
+          savedAt: item.saved_at
+        };
+      }
+    }
+
+    saveJson(STORAGE_KEYS.saved, state.savedMap);
+    renderSavedBadge();
+
+    if (state.activeView === 'saved') {
+      renderSavedView();
+    }
+
+  } catch (error) {
+    console.error('Cloud bookmark loading failed:', error);
+    showToast('Could not load cloud bookmarks');
+  }
+}
+
+  if (
+    window.supabase &&
+    window.MERIDIAN_SUPABASE_URL &&
+    window.MERIDIAN_SUPABASE_KEY
+  ) {
+    meridianAuth = window.supabase.createClient(
+      window.MERIDIAN_SUPABASE_URL,
+      window.MERIDIAN_SUPABASE_KEY
+    );
+  }
+
+  function showAuthFeedback(message, isError = false) {
+    authFeedback.textContent = message;
+    authFeedback.hidden = false;
+    authFeedback.className = isError
+      ? 'form-feedback error'
+      : 'form-feedback';
+  }
+
+  function openAuthModal() {
+    authModal.hidden = false;
+    authFeedback.hidden = true;
+  }
+
+  function closeAuthModal() {
+    authModal.hidden = true;
+  }
+
+  function updateAuthButton(user) {
+    authBtn.textContent = user ? 'Sign Out' : 'Login / Sign Up';
+    authBtn.title = user ? user.email : 'Login or create an account';
+  }
+
+  authBtn.addEventListener('click', async () => {
+    if (!meridianAuth) {
+      alert('Authentication is not configured. Please check Supabase settings.');
+      return;
+    }
+
+    const { data: { session } } =
+      await meridianAuth.auth.getSession();
+
+    if (session) {
+      const { error } = await meridianAuth.auth.signOut();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      updateAuthButton(null);
+      alert('You have signed out successfully.');
+    } else {
+      openAuthModal();
+    }
+  });
+
+  closeAuthBtn.addEventListener('click', closeAuthModal);
+
+  authModal.addEventListener('click', (event) => {
+    if (event.target === authModal) {
+      closeAuthModal();
+    }
+  });
+
+  authForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!meridianAuth) {
+      showAuthFeedback('Supabase connection is unavailable.', true);
+      return;
+    }
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    const submitBtn = authForm.querySelector('[type="submit"]');
+    submitBtn.disabled = true;
+
+    try {
+      const { data, error } =
+        await meridianAuth.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      updateAuthButton(data.user);
+      showAuthFeedback('Welcome back! Login successful.');
+      authForm.reset();
+
+      setTimeout(closeAuthModal, 1200);
+
+    } catch (error) {
+      showAuthFeedback(error.message, true);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  signUpBtn.addEventListener('click', async () => {
+    if (!meridianAuth) {
+      showAuthFeedback('Supabase connection is unavailable.', true);
+      return;
+    }
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    if (!email || password.length < 8) {
+      showAuthFeedback(
+        'Enter a valid email and password of at least 8 characters.',
+        true
+      );
+      return;
+    }
+
+    signUpBtn.disabled = true;
+
+    try {
+      const { data, error } =
+        await meridianAuth.auth.signUp({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      if (data.session) {
+        updateAuthButton(data.user);
+        showAuthFeedback('Your account has been created successfully!');
+        setTimeout(closeAuthModal, 1500);
+      } else {
+        showAuthFeedback(
+          'Registration successful. Please verify your email before signing in.'
+        );
+      }
+
+    } catch (error) {
+      showAuthFeedback(error.message, true);
+    } finally {
+      signUpBtn.disabled = false;
+    }
+  });
+
+  
+
+if (meridianAuth) {
+  meridianAuth.auth.onAuthStateChange((event, session) => {
+    updateAuthButton(session?.user || null);
+
+    if (event === 'PASSWORD_RECOVERY') {
+      resetPasswordModal.hidden = false;
+      authModal.hidden = true;
+    }
+
+    if (session?.user && event !== 'PASSWORD_RECOVERY') {
+      setTimeout(() => {
+        loadCloudBookmarks();
+      }, 0);
+    }
+  });
+}
 
   // Boot
   initTheme();

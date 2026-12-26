@@ -86,6 +86,9 @@
           <svg class="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           <span>Refresh</span>
         </button>
+        <button type="button" id="authBtn" class="btn btn-secondary">
+        Login / Sign Up
+        </button>
       </div>
     </div>
 
@@ -354,10 +357,103 @@
       </div>
     </div>
   </div>
+<!-- Authentication Modal -->
+<div class="modal-backdrop" id="authModal" role="dialog"
+     aria-modal="true" aria-labelledby="authModalTitle" hidden>
+
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow">MERIDIAN ACCOUNT</span>
+        <h2 id="authModalTitle" class="modal-title">Welcome to Meridian</h2>
+      </div>
+      <button type="button" id="closeAuthBtn"
+              class="icon-chip" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="authForm">
+        <input type="email" id="authEmail"
+               placeholder="Email address" required />
+
+        <div class="password-field">
+  <input type="password" id="authPassword"
+         placeholder="Password (minimum 8 characters)"
+         minlength="8" required />
+  <button type="button" id="togglePasswordBtn"
+          class="password-toggle" aria-label="Show password">
+    Show
+  </button>
+  </div>
+
+        <button type="submit" class="btn btn-primary" id="signInBtn">
+          Sign In
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="signUpBtn">
+          Create Free Account
+        </button>
+        <button type="button" id="forgotPasswordBtn" class="forgot-password-btn">
+  Forgot password?
+</button>
+      </form>
+
+      <p class="form-feedback" id="authFeedback" hidden></p>
+    </div>
+  </div>
+</div>
+
+<!-- Password Reset Modal -->
+<div class="modal-backdrop" id="resetPasswordModal"
+     role="dialog" aria-modal="true"
+     aria-labelledby="resetPasswordTitle" hidden>
+
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow">MERIDIAN ACCOUNT SECURITY</span>
+        <h2 id="resetPasswordTitle" class="modal-title">
+          Create New Password
+        </h2>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <form id="resetPasswordForm">
+
+        <input
+          type="password"
+          id="newPassword"
+          placeholder="New password"
+          minlength="8"
+          required
+        />
+
+        <input
+          type="password"
+          id="confirmNewPassword"
+          placeholder="Confirm new password"
+          minlength="8"
+          required
+        />
+
+        <button type="submit" class="btn btn-primary">
+          Update Password
+        </button>
+
+      </form>
+
+      <p id="resetPasswordFeedback"
+         class="form-feedback" hidden></p>
+    </div>
+  </div>
+</div>
 
   <!-- Toast Container -->
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
+  <script src="/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/app.js"></script>
 </body>
 </html>

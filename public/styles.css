@@ -1820,3 +1820,704 @@ kbd {
   .stories-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .lead-card, .story-card, .rail-card { box-shadow: none; break-inside: avoid; }
 }
+
+/* =========================================================
+   MERIDIAN — PREMIUM EDITORIAL DESIGN SYSTEM
+   Layer 1: Visual refinement without changing app behaviour
+   ========================================================= */
+
+:root {
+  --bg: #f5f2eb;
+  --surface: #fffefa;
+  --surface-alt: #ebe7dd;
+  --ink: #20221f;
+  --ink-secondary: #55564f;
+  --muted: #77776e;
+  --border: #ded9ce;
+  --border-strong: #292b27;
+  --accent: #b64b36;
+  --accent-hover: #963b2a;
+  --accent-soft: #f4e5df;
+
+  --radius-sm: 8px;
+  --radius-md: 13px;
+  --radius-lg: 19px;
+
+  --shadow-sm: 0 2px 8px rgba(34, 32, 25, .035);
+  --shadow-md: 0 12px 32px rgba(34, 32, 25, .075);
+  --shadow-lg: 0 24px 65px rgba(34, 32, 25, .15);
+}
+
+html[data-theme='dark'] {
+  --bg: #141715;
+  --surface: #1c211e;
+  --surface-alt: #252c27;
+  --ink: #f1eee5;
+  --ink-secondary: #c5c6bb;
+  --muted: #92988e;
+  --border: #343d36;
+  --border-strong: #a7aea2;
+  --accent: #dc8067;
+  --accent-hover: #ed987f;
+  --accent-soft: rgba(220, 128, 103, .14);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, .18);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 24px 65px rgba(0, 0, 0, .4);
+}
+
+/* Global refinement */
+html {
+  scroll-padding-top: 90px;
+}
+
+body {
+  letter-spacing: -0.01em;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+.container {
+  width: min(1400px, 100% - 56px);
+}
+
+/* Utility bar */
+.utility-bar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.utility-inner {
+  min-height: 42px;
+}
+
+.live-dot.ok {
+  box-shadow: 0 0 0 4px var(--success-soft);
+}
+
+/* Masthead */
+.masthead {
+  background: var(--surface);
+}
+
+.masthead-inner {
+  padding-top: 28px;
+  padding-bottom: 25px;
+}
+
+.brand-kicker {
+  letter-spacing: .19em;
+  font-size: 9px;
+}
+
+.wordmark {
+  font-size: clamp(2.5rem, 5vw, 3.8rem);
+  letter-spacing: -.045em;
+}
+
+.tagline {
+  font-size: 15px;
+  margin-top: 7px;
+}
+
+#searchInput {
+  height: 43px;
+  border-radius: 10px;
+  padding-left: 40px;
+}
+
+.btn {
+  border-radius: 9px;
+  height: 42px;
+  padding-inline: 17px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+/* Main navigation */
+.primary-nav {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.view-tab {
+  padding: 15px 17px;
+  font-size: 13px;
+}
+
+.view-tab.active::after {
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+}
+
+/* Category ribbon */
+.category-bar {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.category-scroll {
+  padding-block: 13px;
+  gap: 9px;
+}
+
+.cat-pill {
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.cat-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Main layout */
+.main-content {
+  padding-top: 34px;
+  padding-bottom: 64px;
+}
+
+.brief-grid {
+  grid-template-columns: minmax(0, 1fr) 355px;
+  gap: 32px;
+}
+
+/* Progress */
+.progress-strip {
+  border-radius: var(--radius-md);
+  padding: 16px 19px;
+}
+
+/* Lead story */
+.lead-card {
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+  margin-bottom: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.lead-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.lead-media {
+  min-height: 330px;
+}
+
+.lead-body {
+  padding: 30px;
+}
+
+.lead-title {
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  line-height: 1.16;
+  letter-spacing: -.025em;
+}
+
+/* Section heading */
+.section-head {
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-size: 1.65rem;
+  letter-spacing: -.025em;
+}
+
+/* News cards */
+.stories-grid {
+  gap: 20px;
+}
+
+.story-card {
+  border-radius: var(--radius-lg);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.card-media {
+  aspect-ratio: 16 / 9;
+}
+
+.card-body {
+  padding: 18px 19px 15px;
+  gap: 10px;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  line-height: 1.27;
+  letter-spacing: -.018em;
+}
+
+.card-summary {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.card-footer {
+  padding: 12px 18px;
+}
+
+/* Editorial sidebar */
+.brief-rail {
+  top: 82px;
+  gap: 20px;
+}
+
+.rail-card {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.digest-card {
+  border-top: 3px solid var(--accent);
+}
+
+.rail-title {
+  font-size: 1.35rem;
+}
+
+/* Secondary views */
+.panel-header {
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  letter-spacing: -.035em;
+}
+
+.quiz-card,
+.notes-card {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+}
+
+.quiz-opt {
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.notes-textarea {
+  border-radius: 10px;
+}
+
+/* Drawer and modal */
+.reader-drawer {
+  border-radius: 18px 0 0 18px;
+}
+
+.drawer-head {
+  padding: 17px 22px;
+}
+
+.drawer-body {
+  padding: 28px 30px 44px;
+}
+
+.modal-card {
+  border-radius: 18px;
+}
+
+.modal-head {
+  padding: 20px 24px;
+}
+
+/* Footer */
+.site-footer {
+  padding-block: 28px 38px;
+  background: var(--surface);
+}
+
+/* Smooth theme transition */
+.utility-bar,
+.masthead,
+.primary-nav,
+.category-bar,
+.story-card,
+.lead-card,
+.rail-card,
+.progress-strip,
+.notes-card,
+.quiz-card,
+.site-footer,
+.reader-drawer,
+.modal-card,
+.btn,
+.cat-pill {
+  transition:
+    background-color .22s ease,
+    border-color .22s ease,
+    color .22s ease,
+    box-shadow .22s ease;
+}
+
+/* Responsive refinement */
+@media (max-width: 1060px) {
+  .brief-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brief-rail {
+    position: static;
+  }
+}
+
+@media (max-width: 780px) {
+  .container {
+    width: min(100% - 28px, 680px);
+  }
+
+  .masthead-inner {
+    padding-block: 22px;
+    gap: 18px;
+  }
+
+  .masthead-actions {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .lead-media {
+    min-height: 230px;
+  }
+
+  .lead-body {
+    padding: 22px;
+  }
+
+  .main-content {
+    padding-top: 22px;
+  }
+
+  .view-tab {
+    padding: 13px 12px;
+  }
+
+  .rail-card {
+    padding: 17px;
+  }
+
+  .drawer-body {
+    padding: 22px 18px 36px;
+  }
+
+  .reader-drawer {
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .utility-inner {
+    align-items: flex-start;
+  }
+
+  .utility-right {
+    gap: 6px;
+  }
+
+  .edition-date {
+    font-size: 10px;
+  }
+
+  .wordmark {
+    font-size: 2.7rem;
+  }
+
+  .progress-info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .lead-title {
+    font-size: 1.55rem;
+  }
+
+  .panel-actions {
+    width: 100%;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* MERIDIAN — PREMIUM BRAND REFINEMENT */
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 5vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+}
+
+.brand-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.brand-tagline {
+  margin-top: 9px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.035em;
+  color: var(--muted);
+}
+
+.masthead {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.masthead-inner {
+  padding-top: 32px;
+  padding-bottom: 29px;
+}
+
+@media (max-width: 600px) {
+  .wordmark {
+    font-size: 2.8rem;
+  }
+
+  .masthead-inner {
+    padding-top: 22px;
+    padding-bottom: 20px;
+  }
+}
+
+/* ==========================================
+   MERIDIAN — PREMIUM AUTHENTICATION DESIGN
+========================================== */
+
+#authModal {
+  background: rgba(5, 12, 27, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 20px;
+}
+
+#authModal .modal-card {
+  width: min(440px, 100%);
+  max-height: 90vh;
+  margin: auto;
+  background:
+    radial-gradient(ellipse at top right, rgba(61, 110, 210, 0.16), transparent 55%),
+    var(--surface);
+  border: 1px solid rgba(130, 160, 220, 0.24);
+  border-radius: 22px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
+  animation: authAppear 0.25s ease-out;
+}
+
+#authModal .modal-head {
+  padding: 30px 30px 16px;
+  border-bottom: none;
+  align-items: flex-start;
+}
+
+#authModal .eyebrow {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+#authModal .modal-title {
+  margin-top: 12px;
+  font-family: var(--font-sans);
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+#authModal .icon-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 21px;
+}
+
+#authModal .modal-body {
+  padding: 8px 30px 30px;
+}
+
+#authModal #authForm {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+#authModal #authForm input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#authModal #authForm input::placeholder {
+  color: var(--muted);
+}
+
+#authModal #authForm input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#authModal #authForm .btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 11px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.3px;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+#authModal #authForm .btn:hover {
+  transform: translateY(-1px);
+}
+
+#authModal #authForm .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#authModal #authForm .btn-primary {
+  margin-top: 5px;
+  box-shadow: 0 8px 22px rgba(40, 100, 220, 0.2);
+}
+
+#authModal #authForm .btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+#authModal .form-feedback {
+  margin-top: 17px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+#authModal .form-feedback.error {
+  background: rgba(220, 65, 65, 0.12);
+  color: #e87575;
+  border: 1px solid rgba(220, 65, 65, 0.25);
+}
+
+@keyframes authAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  #authModal {
+    padding: 14px;
+  }
+
+  #authModal .modal-head {
+    padding: 24px 22px 14px;
+  }
+
+  #authModal .modal-body {
+    padding: 8px 22px 24px;
+  }
+
+  #authModal .modal-title {
+    font-size: 23px;
+  }
+}
+
+/* Password visibility control */
+#authModal .password-field {
+  position: relative;
+  width: 100%;
+}
+
+#authModal .password-field input {
+  padding-right: 65px !important;
+}
+
+#authModal .password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#authModal .password-toggle:hover {
+  opacity: 0.75;
+}
+
+#authModal .forgot-password-btn {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 8px;
+  align-self: center;
+}
+
+#authModal .forgot-password-btn:hover {
+  text-decoration: underline;
+}

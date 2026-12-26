@@ -1722,6 +1722,61 @@ if (meridianAuth) {
   });
 }
 
+  // Meridian Feedback Submission
+  const feedbackForm = $('#feedbackForm');
+
+  if (feedbackForm) {
+    feedbackForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const status = $('#feedbackStatus');
+      const submitBtn = feedbackForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      const type = $('#feedbackType').value;
+      const rating = Number($('#feedbackRating').value);
+      const message = $('#feedbackMessage').value.trim();
+      const email = $('#feedbackEmail').value.trim() || null;
+
+      if (!meridianAuth) {
+        status.textContent = 'Feedback service is currently unavailable.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      status.textContent = 'Submitting your feedback...';
+
+      try {
+        const { data: { session }, error: sessionError } =
+  await meridianAuth.auth.getSession();
+
+if (sessionError) throw sessionError;
+
+        const { error } = await meridianAuth
+          .from('feedback')
+          .insert({
+            user_id: session?.user?.id || null,
+            type,
+            rating,
+            message,
+            email
+          });
+
+        if (error) throw error;
+
+        status.textContent = 'Thank you! Your feedback has been submitted successfully.';
+        feedbackForm.reset();
+
+      } catch (error) {
+        console.error('Feedback submission error:', error);
+        status.textContent = 'Unable to submit feedback. Please try again.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
   // Boot
   initTheme();
   updateStreak();

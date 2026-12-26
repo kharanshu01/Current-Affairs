@@ -102,6 +102,7 @@
           </button>
           <button type="button" role="tab" class="view-tab" data-view="quiz" aria-selected="false">Daily Recall</button>
           <button type="button" role="tab" class="view-tab" data-view="notes" aria-selected="false">Notes</button>
+          <button type="button" class="view-tab" data-view="feedback" aria-selected="false">Feedback</button>
         </div>
         <div class="nav-meta">
           <span id="lastUpdatedText">Last updated: —</span>
@@ -245,6 +246,65 @@
       </div>
       <div id="savedGrid" class="stories-grid"></div>
     </section>
+    <!-- VIEW: FEEDBACK -->
+<section id="view-feedback" class="view-panel" hidden>
+  <div class="panel-header">
+    <div>
+      <span class="eyebrow">Help Us Improve</span>
+      <h2 class="panel-title">Share Your Feedback</h2>
+      <p class="panel-subtitle">
+        Your feedback helps us make Meridian better for every learner.
+      </p>
+    </div>
+  </div>
+
+  <div class="feedback-card">
+    <form id="feedbackForm">
+      <label for="feedbackType">What would you like to share?</label>
+      <select id="feedbackType" name="type" required>
+        <option value="">Select feedback type</option>
+        <option value="Suggestion">Feature suggestion</option>
+        <option value="Bug Report">Report a problem</option>
+        <option value="Content">Content feedback</option>
+        <option value="General">General feedback</option>
+      </select>
+
+      <label for="feedbackRating">Rate your experience</label>
+      <select id="feedbackRating" name="rating" required>
+        <option value="">Select rating</option>
+        <option value="5">5 - Excellent</option>
+        <option value="4">4 - Very Good</option>
+        <option value="3">3 - Good</option>
+        <option value="2">2 - Needs Improvement</option>
+        <option value="1">1 - Poor</option>
+      </select>
+
+      <label for="feedbackMessage">Your feedback</label>
+      <textarea
+        id="feedbackMessage"
+        name="message"
+        rows="5"
+        minlength="10"
+        maxlength="2000"
+        placeholder="Tell us what you think or what we should improve..."
+        required
+      ></textarea>
+
+      <label for="feedbackEmail">Email (optional)</label>
+      <input
+        id="feedbackEmail"
+        name="email"
+        type="email"
+        placeholder="Your email address"
+      />
+
+      <button type="submit" class="btn btn-primary">
+        Submit Feedback
+      </button>
+      <p id="feedbackStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
 
     <!-- VIEW: DAILY RECALL QUIZ -->
     <section id="view-quiz" class="view-panel" hidden>

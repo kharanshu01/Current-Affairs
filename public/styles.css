@@ -2521,3 +2521,132 @@ body {
 #authModal .forgot-password-btn:hover {
   text-decoration: underline;
 }
+
+/* ========================================
+   MERIDIAN FEEDBACK PAGE
+======================================== */
+
+#view-feedback {
+  max-width: 900px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+#view-feedback .panel-header {
+  margin-bottom: 28px;
+}
+
+#view-feedback .panel-title {
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+#view-feedback .panel-subtitle {
+  max-width: 560px;
+  line-height: 1.7;
+  opacity: 0.75;
+}
+
+.feedback-card {
+  max-width: 680px;
+  padding: 32px;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.2));
+  border-radius: 18px;
+  background: var(--card-bg, rgba(128, 128, 128, 0.04));
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+}
+
+#feedbackForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#feedbackForm label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+
+#feedbackForm select,
+#feedbackForm textarea,
+#feedbackForm input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid var(--border-color, #d7dce2);
+  border-radius: 10px;
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#feedbackForm select {
+  min-height: 46px;
+  cursor: pointer;
+}
+
+#feedbackForm textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+#feedbackForm input {
+  min-height: 46px;
+}
+
+#feedbackForm select:focus,
+#feedbackForm textarea:focus,
+#feedbackForm input:focus {
+  border-color: var(--accent, #6477e8);
+  box-shadow: 0 0 0 3px rgba(100, 119, 232, 0.13);
+}
+
+#feedbackForm textarea::placeholder,
+#feedbackForm input::placeholder {
+  opacity: 0.5;
+}
+
+#feedbackForm .btn {
+  align-self: flex-start;
+  min-height: 46px;
+  margin-top: 16px;
+  padding: 0 25px;
+  border-radius: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+#feedbackForm .btn:hover {
+  transform: translateY(-2px);
+}
+
+#feedbackForm .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#feedbackStatus {
+  min-height: 20px;
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .feedback-card {
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  #feedbackForm .btn {
+    width: 100%;
+  }
+}
